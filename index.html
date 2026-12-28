@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אלוף ההכתבה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF8E7; --card:#ffffff; --ink:#2B2D42; --muted:#6B7080; --line:#EDE5D0;
+  --pri:#5B5BF7; --pri-d:#4141D8; --pri-bg:#ECECFF;
+  --ok:#14995A; --ok-bg:#E2F7EB; --bad:#DC3C41; --bad-bg:#FDEBEC;
+  --warn:#C77700; --warn-bg:#FFF1CC; --sun:#FFC83D;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.5}
+#app{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+h1,h2,h3{margin:0}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:500;transition:transform .08s, background .15s}
+button:hover:not(:disabled){background:#FFFDF6}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+button.primary:hover:not(:disabled){background:var(--pri-d)}
+button.ghost{border-color:transparent;background:transparent}
+button.danger{color:var(--bad)}
+button.small{padding:6px 12px;font-size:15px}
+input,textarea{font:inherit;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 4px var(--pri-bg)}
+input.en,textarea.en{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em}
+label{display:block;font-weight:700;margin:14px 0 6px}
+small,.tiny{color:var(--muted);font-weight:400;font-size:14px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 2px 0 var(--line),0 8px 24px rgba(80,60,0,.06);margin:16px 0}
+.hero{text-align:center;padding:20px 0 4px}
+.logo{font-size:64px;line-height:1;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.hero h1{font-size:38px;font-weight:800;margin-top:8px}
+.hero p{color:var(--muted);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}
+.stats b{display:block;font-size:30px;font-weight:800;color:var(--pri)}
+.stats span{color:var(--muted);font-size:14px}
+.menu{display:grid;gap:12px;margin-top:8px}
+button.big{font-size:22px;font-weight:700;padding:18px;border-radius:18px}
+.hint{text-align:center;color:var(--muted)}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.topbar h2{font-size:24px;font-weight:800}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.msg{min-height:24px;margin-top:10px;font-weight:500}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--bad)}
+.fieldwarn{font-size:14px;font-weight:500;color:var(--bad);min-height:0;max-height:0;overflow:hidden;opacity:0;transition:all .2s}
+.fieldwarn.show{max-height:40px;opacity:1;margin-top:4px}
+.practice .fieldwarn{text-align:center}
+.kbd{font-size:12px;font-weight:500;color:var(--pri);background:var(--pri-bg);border-radius:6px;padding:1px 7px;margin-inline-start:4px;white-space:nowrap}
+input.shake{border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+details{margin-top:18px;border-top:2px dashed var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700}
+details textarea{margin:6px 0 10px}
+.group h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}
+.group h3 .count{background:var(--pri-bg);color:var(--pri);font-size:14px;padding:2px 10px;border-radius:99px}
+.group .gbtns{display:flex;gap:8px;margin-inline-start:auto}
+.wrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow .w-en{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:700;direction:ltr;min-width:110px;text-align:left}
+.wrow .w-he{flex:1;color:var(--muted)}
+.badge{font-size:13px;padding:2px 8px;border-radius:99px;background:#F3F0E6;color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.bad{background:var(--bad-bg);color:var(--bad)}
+.iconbtn{border:0;background:transparent;padding:4px 6px;font-size:18px;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;user-select:none;font-weight:500}
+.chip input{width:auto;margin:0;accent-color:var(--pri)}
+.chip:has(input:checked){border-color:var(--pri);background:var(--pri-bg)}
+.opt{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:500;cursor:pointer}
+.opt input{width:auto;accent-color:var(--pri);transform:scale(1.2)}
+.progress{height:12px;background:#F0E8D2;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:linear-gradient(90deg,var(--sun),#FF9F43);border-radius:99px;transition:width .3s}
+.counter{text-align:center;color:var(--muted);margin:8px 0 0;font-weight:500}
+.practice{text-align:center}
+.speaker{width:120px;height:120px;border-radius:50%;font-size:54px;background:var(--sun);border:0;box-shadow:0 6px 0 #E0A410;margin:4px auto 0;display:block}
+.speaker:active{transform:translateY(4px);box-shadow:0 2px 0 #E0A410}
+.speaker.talking{animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.07)}}
+.speakrow{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.practice label{text-align:right}
+.big-input{font-size:24px;padding:14px 16px;text-align:center}
+.navrow{display:flex;justify-content:space-between;gap:10px}
+.navrow button{flex:1;font-size:19px;padding:14px}
+.score-hero{text-align:center}
+.score-hero .num{font-size:64px;font-weight:800;color:var(--pri);line-height:1.1}
+.score-hero .stars{font-size:40px;letter-spacing:6px}
+.score-hero .stars .off{filter:grayscale(1);opacity:.3}
+.score-hero p{margin:6px 0 0}
+.improve{display:inline-block;margin-top:8px;background:var(--ok-bg);color:var(--ok);padding:4px 12px;border-radius:99px;font-weight:700}
+.rcard{border-inline-start:8px solid var(--ok)}
+.rcard.bad{border-inline-start-color:var(--bad)}
+.rcard.near{border-inline-start-color:var(--sun)}
+.rhead{display:flex;align-items:center;gap:10px}
+.rhead .word{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:22px;font-weight:800}
+.rhead .pts{margin-inline-start:auto;font-weight:800;font-size:18px;background:#F3F0E6;border-radius:99px;padding:2px 12px}
+.part{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.ptitle{font-weight:700;margin-bottom:6px}
+.notes{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.notes li{background:var(--bad-bg);border-radius:10px;padding:8px 12px}
+.notes li.warn{background:var(--warn-bg)}
+.notes li.tip{background:var(--pri-bg)}
+.notes li::before{content:"💡 "}
+.diffwrap{display:flex;gap:10px;align-items:stretch;margin-top:4px;overflow-x:auto}
+.dlabels{display:flex;flex-direction:column;justify-content:space-around;color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
+.diff{display:flex;gap:3px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cell i{font-style:normal;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:22px;font-weight:700;width:30px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#F6F3EA}
+.cell.ok i{background:var(--ok-bg);color:var(--ok)}
+.cell.sub i:first-child,.cell.swap i:first-child{background:var(--bad-bg);color:var(--bad)}
+.cell.extra i:first-child{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+.cell.extra i:last-child{background:transparent}
+.cell.miss i:first-child{background:var(--warn-bg);color:var(--warn)}
+.cell.sub i:last-child,.cell.swap i:last-child,.cell.miss i:last-child{background:var(--warn-bg);color:var(--warn);outline:2px solid var(--sun)}
+.legend{font-size:13px;color:var(--muted);margin-top:6px}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.hist td:last-child{text-align:left;font-weight:700}
+.sticky-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sticky-actions .full{grid-column:1/-1}
+.confetti{position:fixed;top:-40px;font-size:26px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.empty{color:var(--muted);text-align:center;padding:10px}
+.score-hero.compact{padding:14px 20px}
+.score-hero.compact .num{font-size:44px}
+.score-hero.compact .stars{font-size:30px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.dot{width:38px;height:38px;padding:0;border-radius:50%;font-weight:700;font-size:15px;border-width:3px}
+.dot.good{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.dot.near{background:var(--warn-bg);border-color:var(--sun);color:var(--warn)}
+.dot.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.dot.cur{transform:scale(1.18);box-shadow:0 0 0 3px var(--pri)}
+.rcard .legend{margin:6px 0 0}
+.lesson{margin-top:16px;background:var(--pri-bg);border-radius:14px;padding:14px 16px}
+.lhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.lhead b{font-size:18px;color:var(--pri-d)}
+.lhead button{background:#fff;border-color:var(--pri);color:var(--pri)}
+.litem{margin-top:10px}
+.litem p{margin:2px 0 0}
+.bword{padding:12px 0;border-bottom:1px solid var(--line)}
+.bword:last-child{border-bottom:0}
+.bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bhead .w-en{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:800;font-size:20px;direction:ltr}
+.bhead .w-he{flex:1;font-weight:500}
+.listen{background:var(--sun);border-color:var(--sun);font-weight:700;padding:6px 12px;font-size:15px;border-radius:99px}
+.listen:hover:not(:disabled){background:#FFD666}
+.listen.slow{background:#fff;border-color:var(--sun);padding:6px 10px}
+.ex{display:flex;align-items:flex-start;gap:6px;margin:8px 0 0;padding:8px 10px;background:#FBF8EF;border-radius:12px}
+.ex-en{font-size:18px;text-align:left}
+.ex-en mark{background:var(--sun);border-radius:4px;padding:0 3px;font-weight:700}
+.ex-he{color:var(--muted)}
+.extag{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================== Storage ================== */
+const KEY = 'spellingGame.v1';
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.words)) return {history:[], ...d}; }catch(e){}
+  return {words:[], history:[]};
+}
+let DB = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} }
+
+/* ================== Helpers ================== */
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const getWord = id => DB.words.find(w => w.id === id);
+const L = s => `<b class="ltr">"${esc(s)}"</b>`;
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function lists(){ const m=new Map(); DB.words.forEach(w=>m.set(w.list,(m.get(w.list)||0)+1)); return [...m.entries()]; }
+function topbar(title, inPractice){
+  return `<div class="topbar"><button class="ghost" onclick="${inPractice?'quitPractice()':'home()'}">🏠 ${inPractice?'יציאה':'תפריט'}</button><h2>${title}</h2></div>`;
+}
+
+/* ================== Speech ================== */
+let voice = null, heVoice = null;
+const SLOW = 0.3;   // speed of the 🐢 button (normal is 0.85)
+// Female American-English voices, best first (Mac/iPad, Chrome, Windows/Edge)
+const FEMALE_US = ['Samantha','Ava','Allison','Susan','Zoe','Nicky','Kathy','Google US English','Aria','Jenny','Michelle','Ana','Zira','Emma','Joanna','Salli'];
+// Male voices and Mac's novelty voices – never used
+const MALE = /Alex|Fred|Tom|Aaron|Evan|Nathan|Daniel|Ralph|Albert|Bruce|Junior|Guy|Christopher|Eric|Roger|Steffan|Brian|Davis|Tony|Jason|David|Mark|Andrew|Matthew|Bad News|Good News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Hysterical|Deranged|Pipe|Princess|Agnes|Vicki|Victoria/i;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const all = speechSynthesis.getVoices();
+  const us = all.filter(v => /^en[-_]US/i.test(v.lang));
+  voice = null;
+  for(const name of FEMALE_US){
+    const found = us.filter(v => v.name.includes(name) && !MALE.test(v.name));
+    // prefer the higher-quality "Premium"/"Enhanced"/"Natural" version when installed
+    voice = found.find(v => /Premium|Enhanced|Natural/i.test(v.name)) || found[0];
+    if(voice) break;
+  }
+  voice = voice || us.find(v => !MALE.test(v.name)) || us[0] || all.find(v => /^en/i.test(v.lang)) || null;
+  heVoice = all.find(v => /^(he|iw)/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, rate=0.85){
+  if(!('speechSynthesis' in window)){ alert('הדפדפן הזה לא תומך בהקראה. נסו כרום או ספארי.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = rate;
+  const sp = document.querySelector('.speaker');
+  u.onstart = () => sp && sp.classList.add('talking');
+  u.onend = u.onerror = () => sp && sp.classList.remove('talking');
+  speechSynthesis.speak(u);
+}
+const sayId = (id, rate) => { const w=getWord(id); if(w) say(w.en, rate); };
+
+/* Read a Hebrew explanation that contains English bits: Hebrew parts in a Hebrew voice,
+   English parts in an English voice. Letter groups like "kn" or "ee" are spelled out. */
+const LATIN_RUN = /([A-Za-z]+(?:[ '\-][A-Za-z]+)*)/;
+const SPELL = /^(?:[^aeiouy]+|[a-z]|ee|ea|ai|ay|oa|ou|ow|oo|oi|oy|ew|au|aw|ue|ie|ei|er|ir|ur|igh|tion|qu)$/i;
+let warnedNoHe = false;
+function speakMixed(text){
+  if(!('speechSynthesis' in window)){ alert('הדפדפן הזה לא תומך בהקראה. נסו כרום או ספארי.'); return; }
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); return; }   // second click = stop
+  if(!heVoice && !warnedNoHe){ warnedNoHe = true;
+    alert('לא נמצא במחשב קול שמקריא עברית. במק: הגדרות מערכת ← נגישות ← תוכן מוקרא ← קול מערכת ← ניהול קולות ← עברית (Carmit).'); }
+  const q = (t, lang) => {
+    const u = new SpeechSynthesisUtterance(t);
+    if(lang==='en'){ u.lang='en-US'; if(voice) u.voice=voice; u.rate=.8; }
+    else { u.lang='he-IL'; if(heVoice) u.voice=heVoice; u.rate=.95; }
+    speechSynthesis.speak(u);
+  };
+  text.split(LATIN_RUN).forEach((p,i) => {
+    if(i%2) q(SPELL.test(p) ? p.split('').join(' ') : p, 'en');
+    else {
+      const h = p.replace(/(^|\s)[הלבוכמש]-\s*$/,' ').replace(/[-–()"]/g,' ').replace(/\s+/g,' ').trim();
+      if(/[א-ת0-9]/.test(h)) q(h, 'he');
+    }
+  });
+}
+/* Show the same mixed text with the English bits set left-to-right */
+const fmtMixed = text => text.split(LATIN_RUN).map((p,i) => i%2 ? `<b class="ltr">${esc(p)}</b>` : esc(p)).join('');
+
+/* ================== Home ================== */
+function home(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  const n = DB.words.length, last = DB.history[DB.history.length-1];
+  app.innerHTML = `
+  <header class="hero"><div class="logo">🐝</div><h1>אלוף ההכתבה</h1>
+    <p>מקשיבים 🎧 כותבים באנגלית ✍️ מתרגמים לעברית – ומשתפרים!</p></header>
+  <div class="card stats">
+    <div><b>${n}</b><span>מילים שמורות</span></div>
+    <div><b>${lists().length}</b><span>רשימות</span></div>
+    <div><b>${last ? last.pct+'%' : '–'}</b><span>ציון אחרון</span></div>
+  </div>
+  <div class="menu">
+    <button class="big primary" onclick="practiceSetup()" ${n?'':'disabled'}>🎧 בואו נתרגל</button>
+    <button class="big" onclick="bank()" ${n?'':'disabled'}>📖 בנק המילים ודוגמאות</button>
+    <button class="big" onclick="manage()">➕ הוספת מילים / ניהול רשימות</button>
+  </div>
+  ${n ? '' : `<p class="hint">עוד אין מילים. מתחילים בהוספת המילים להכתבה 👆</p>
+    <p class="hint">יש לכם קובץ מילים ממחשב אחר? <button class="small" onclick="pickImport()">📥 ייבוא מילים</button></p>`}
+  ${DB.history.length ? `<div class="card"><h3>📈 התרגולים האחרונים</h3>
+    <table class="hist">${DB.history.slice(-6).reverse().map(h=>`<tr><td>${esc(h.date)}</td><td>${h.n} מילים</td><td>${h.pct}%</td></tr>`).join('')}</table></div>` : ''}`;
+}
+
+/* ================== Manage words ================== */
+function manage(){
+  const ls = lists();
+  const defList = ls.length ? ls[ls.length-1][0] : 'הכתבה 1';
+  app.innerHTML = `
+  ${topbar('הוספת מילים')}
+  <div class="card">
+    <label>שם הרשימה <small>(למשל: הכתבה של יום ראשון)</small></label>
+    <div style="display:flex;gap:8px">
+      <input id="list" list="lists" value="${esc(defList)}" autocomplete="off">
+      <button class="small" onclick="newList()" style="white-space:nowrap">✨ רשימה חדשה</button>
+    </div>
+    <datalist id="lists">${ls.map(([l])=>`<option value="${esc(l)}">`).join('')}</datalist>
+    <div class="row2">
+      <div><label>המילה באנגלית <span class="kbd">⌨️ EN</span></label>
+        <input id="en" class="en" dir="ltr" lang="en" placeholder="apple" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div id="enWarn" class="fieldwarn"></div></div>
+      <div><label>התרגום בעברית <span class="kbd">⌨️ עב</span></label>
+        <input id="he" lang="he" placeholder="תפוח" autocomplete="off">
+        <div id="heWarn" class="fieldwarn"></div></div>
+    </div>
+    <p class="tiny">אם יש כמה תרגומים נכונים, כותבים אותם עם פסיק: <b>גדול, ענק</b></p>
+    <div class="actions"><button class="primary" onclick="addWord()">הוספת המילה ✓</button></div>
+    <div id="msg" class="msg"></div>
+    <details><summary>📋 הוספת הרבה מילים בבת אחת</summary>
+      <p class="tiny">כל מילה בשורה נפרדת: קודם אנגלית ואחריה עברית. למשל: <span class="ltr">apple - תפוח</span></p>
+      <textarea id="bulk" class="en" rows="6" dir="ltr" spellcheck="false" placeholder="apple - תפוח&#10;house - בית&#10;green - ירוק"></textarea>
+      <button onclick="addBulk()">הוספת כל המילים</button>
+    </details>
+  </div>
+  <div id="wordlist"></div>
+  <div class="card">
+    <h3>🔄 גיבוי והעברה למכשיר אחר</h3>
+    <p class="tiny">ייצוא שומר קובץ עם כל המילים והציונים. במכשיר או באתר האחר לוחצים על ייבוא ובוחרים את הקובץ. מילים שכבר קיימות לא יוכפלו.</p>
+    <div class="actions">
+      <button onclick="exportWords()">📤 ייצוא מילים</button>
+      <button onclick="pickImport()">📥 ייבוא מילים</button>
+    </div>
+  </div>`;
+  const en = document.getElementById('en'), he = document.getElementById('he');
+  guardInput(en, 'en', 'enWarn');
+  guardInput(he, 'he', 'heWarn');
+  en.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); he.focus(); }});
+  he.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addWord(); }});
+  en.focus();
+  drawWordList();
+}
+function newList(){
+  const names = new Set(lists().map(x=>x[0])); let k = names.size+1;
+  while(names.has('הכתבה '+k)) k++;
+  const inp = document.getElementById('list'); inp.value = 'הכתבה '+k; inp.select();
+}
+function msg(t, cls){ const m=document.getElementById('msg'); if(m){ m.className='msg '+cls; m.innerHTML=t; } }
+/* Allowed characters: English field = English letters, space, hyphen, apostrophe.
+   Hebrew field = Hebrew letters (and niqqud), space, comma/slash between translations, hyphen, geresh. */
+const EN_BAD = /[^a-zA-Z\s'\-]/g;
+const HE_BAD = /[^א-ת֑-ׇ\s,\/'"\-׳״]/g;
+/* A web page can't switch the computer's keyboard language, so each field translates
+   key presses by their physical key position instead: the "ש/A" key types "a" in the
+   English field and "ש" in the Hebrew field, whatever language the keyboard is set to. */
+const HE_LAYOUT = {
+  KeyQ:'/', KeyW:"'", KeyE:'ק', KeyR:'ר', KeyT:'א', KeyY:'ט', KeyU:'ו', KeyI:'ן', KeyO:'ם', KeyP:'פ',
+  KeyA:'ש', KeyS:'ד', KeyD:'ג', KeyF:'כ', KeyG:'ע', KeyH:'י', KeyJ:'ח', KeyK:'ל', KeyL:'ך', Semicolon:'ף', Quote:',',
+  KeyZ:'ז', KeyX:'ס', KeyC:'ב', KeyV:'ה', KeyB:'נ', KeyN:'מ', KeyM:'צ', Comma:'ת', Period:'ץ', Slash:'.'
+};
+function layoutChar(e, lang){
+  if(lang==='he') return HE_LAYOUT[e.code];
+  const m = /^Key([A-Z])$/.exec(e.code || '');
+  if(m) return (e.shiftKey !== e.getModifierState('CapsLock')) ? m[1] : m[1].toLowerCase();
+  if(e.code==='Quote') return "'";
+  if(e.code==='Minus') return '-';
+}
+function insertAtCursor(inp, ch){
+  if(!document.execCommand('insertText', false, ch)){
+    inp.setRangeText(ch, inp.selectionStart, inp.selectionEnd, 'end');
+    inp.dispatchEvent(new Event('input', {bubbles:true}));
+  }
+}
+function guardInput(inp, lang, warnId){
+  const bad = lang==='en' ? EN_BAD : HE_BAD;
+  const text = lang==='en' ? '🔤 כאן כותבים רק אותיות באנגלית' : '🔤 כאן כותבים רק אותיות בעברית';
+  inp.addEventListener('keydown', e => {
+    if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.key || e.key.length!==1) return;
+    const ch = layoutChar(e, lang);
+    if(!ch || ch===e.key) return;
+    e.preventDefault();
+    insertAtCursor(inp, ch);
+  });
+  let timer;
+  inp.addEventListener('input', () => {
+    if(!bad.test(inp.value)){ bad.lastIndex = 0; return; }
+    bad.lastIndex = 0;
+    const pos = inp.selectionStart, before = inp.value.length;
+    inp.value = inp.value.replace(bad, '');
+    const p = Math.max(0, pos - (before - inp.value.length));
+    inp.setSelectionRange(p, p);
+    const w = document.getElementById(warnId);
+    w.textContent = text; w.classList.add('show'); inp.classList.add('shake');
+    clearTimeout(timer);
+    timer = setTimeout(() => { w.classList.remove('show'); inp.classList.remove('shake'); }, 4000);
+  });
+}
+function pushWord(en, he, list){
+  en = en.trim().replace(/\s+/g,' '); he = he.trim().replace(/\s+/g,' ');
+  if(!en) return 'חסרה המילה באנגלית';
+  if(new RegExp(EN_BAD.source).test(en) || !/[a-zA-Z]/.test(en)) return `המילה ${L(en)} צריכה להיות כתובה רק באותיות באנגלית`;
+  if(!he) return 'חסר תרגום לעברית';
+  if(new RegExp(HE_BAD.source).test(he) || !/[א-ת]/.test(he)) return `התרגום "${esc(he)}" צריך להיות כתוב רק באותיות בעברית`;
+  if(DB.words.some(w => w.list===list && w.en.toLowerCase()===en.toLowerCase())) return `המילה ${L(en)} כבר נמצאת ברשימה הזאת`;
+  DB.words.push({id:uid(), en, he, list, added:Date.now(), tries:0, okCount:0, lastOk:null});
+  return null;
+}
+function listName(){ return (document.getElementById('list').value.trim() || 'כללי'); }
+function addWord(){
+  const en = document.getElementById('en'), he = document.getElementById('he');
+  const err = pushWord(en.value, he.value, listName());
+  if(err){ msg('⚠️ '+err, 'err'); return; }
+  save(); msg(`✓ נוספה: ${L(en.value.trim())} – ${esc(he.value.trim())}`, 'ok');
+  en.value=''; he.value=''; en.focus(); drawWordList();
+}
+function addBulk(){
+  const lines = document.getElementById('bulk').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  let ok=0, bad=[];
+  for(const line of lines){
+    const i = line.search(/[א-ת]/);
+    if(i<1){ bad.push(line); continue; }
+    const en = line.slice(0,i).replace(/[\s\-–—=:,\t]+$/,''), he = line.slice(i);
+    if(pushWord(en, he, listName())) bad.push(line); else ok++;
+  }
+  save(); drawWordList();
+  document.getElementById('bulk').value = bad.join('\n');
+  msg(`✓ נוספו ${ok} מילים` + (bad.length ? ` · ⚠️ ${bad.length} שורות לא נוספו (נשארו בתיבה לתיקון)` : ''), bad.length?'err':'ok');
+}
+/* ---------- Export / import (backup, or moving to another device or address) ---------- */
+function exportWords(){
+  if(!DB.words.length){ msg('⚠️ אין עדיין מילים לייצוא', 'err'); return; }
+  const blob = new Blob([JSON.stringify({app:'spellingGame', version:1, words:DB.words, history:DB.history}, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'spelling-words.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function pickImport(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    if(!inp.files[0]) return;
+    let r = null;
+    try{ r = importWords(await inp.files[0].text()); }catch(e){}
+    manage();
+    if(!r) msg('⚠️ זה לא קובץ מילים של המשחק. בחרו את הקובץ שנשמר בלחיצה על "ייצוא מילים".', 'err');
+    else msg(`✓ נוספו ${r.added} מילים` + (r.existing ? ` · ${r.existing} כבר היו קיימות` : '') + (r.bad ? ` · ⚠️ ${r.bad} לא תקינות ולא נוספו` : ''), r.bad ? 'err' : 'ok');
+  };
+  inp.click();
+}
+// The file is outside input: every word passes the usual checks and gets a fresh id.
+function importWords(text){
+  const d = JSON.parse(text);
+  if(!d || d.app!=='spellingGame' || !Array.isArray(d.words)) return null;
+  const num = x => Math.max(0, Math.round(Number(x)) || 0), str = x => typeof x==='string' ? x : '';
+  const r = {added:0, existing:0, bad:0}, ids = new Map();
+  for(const o of d.words){
+    const en = str(o?.en).trim().replace(/\s+/g,' '), list = str(o?.list).trim() || 'כללי';
+    const same = DB.words.find(w => w.list===list && w.en.toLowerCase()===en.toLowerCase());
+    if(same){ ids.set(o.id, same.id); r.existing++; continue; }
+    if(pushWord(en, str(o?.he), list)){ r.bad++; continue; }
+    const w = DB.words[DB.words.length-1];
+    w.tries = num(o.tries); w.okCount = num(o.okCount);
+    w.lastOk = typeof o.lastOk==='boolean' ? o.lastOk : null;
+    if(str(o.customEx)){ w.customEx = o.customEx; w.customExHe = str(o.customExHe); }
+    ids.set(o.id, w.id); r.added++;
+  }
+  const sig = h => [h.date, h.n, h.pct, h.key].join('|'), have = new Set(DB.history.map(sig));
+  const past = (Array.isArray(d.history) ? d.history : []).filter(h => h && typeof h==='object').map(h => ({
+    date:str(h.date), n:num(h.n), pts:num(h.pts), max:num(h.max), pct:Math.min(100, num(h.pct)),
+    key:str(h.key).split(',').map(id => ids.get(id) || id).sort().join(',')
+  })).filter(h => !have.has(sig(h)));
+  DB.history = [...past, ...DB.history].slice(-40);
+  save();
+  return r;
+}
+function delWord(id){
+  const w = getWord(id);
+  if(!confirm(`למחוק את המילה "${w.en}"?`)) return;
+  DB.words = DB.words.filter(x=>x.id!==id); save(); drawWordList();
+}
+function delList(name){
+  if(!confirm(`למחוק את כל הרשימה "${name}"?`)) return;
+  DB.words = DB.words.filter(x=>x.list!==name); save(); drawWordList();
+}
+function drawWordList(){
+  const box = document.getElementById('wordlist'); if(!box) return;
+  const ls = lists();
+  if(!ls.length){ box.innerHTML = `<div class="card empty">עוד אין מילים שמורות</div>`; return; }
+  box.innerHTML = ls.slice().reverse().map(([name,count]) => {
+    const ws = DB.words.filter(w=>w.list===name);
+    return `<div class="card group">
+      <h3>📚 ${esc(name)} <span class="count">${count} מילים</span>
+        <span class="gbtns"><button class="small primary" onclick='practiceList(${JSON.stringify(name).replace(/'/g,"&#39;")})'>🎧 תרגול</button>
+        <button class="small danger" onclick='delList(${JSON.stringify(name).replace(/'/g,"&#39;")})'>🗑</button></span></h3>
+      ${ws.map(w=>`<div class="wrow">
+        <button class="iconbtn" title="השמעה" onclick="sayId('${w.id}')">🔊</button>
+        <span class="w-en">${esc(w.en)}</span><span class="w-he">${esc(w.he)}</span>
+        ${w.tries ? `<span class="badge ${w.lastOk?'ok':'bad'}">${w.lastOk?'✓':'✗'} ${w.okCount}/${w.tries}</span>` : `<span class="badge">חדשה</span>`}
+        <button class="iconbtn" title="מחיקה" onclick="delWord('${w.id}')">✕</button>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function practiceList(name){ startPractice(DB.words.filter(w=>w.list===name).map(w=>w.id)); }
+
+/* ================== Practice setup ================== */
+function practiceSetup(){
+  const ls = lists();
+  const weak = DB.words.filter(w=>w.lastOk!==true).length;
+  app.innerHTML = `
+  ${topbar('מה מתרגלים היום?')}
+  <div class="card">
+    <label>בחרו רשימות:</label>
+    <div class="chips">${ls.slice().reverse().map(([n,c],i)=>`
+      <label class="chip"><input type="checkbox" value="${esc(n)}" ${i===0?'checked':''}> ${esc(n)} <small>(${c})</small></label>`).join('')}</div>
+    <div class="actions"><button class="small" onclick="document.querySelectorAll('.chip input').forEach(c=>c.checked=true)">בחירת הכול</button></div>
+    <label class="opt"><input type="checkbox" id="onlyWeak"> 🎯 רק מילים שעוד לא הצלחתי בהן <small>(${weak} בסך הכול)</small></label>
+    <div id="msg" class="msg"></div>
+    <div class="actions"><button class="primary big" style="flex:1" onclick="beginFromSetup()">🚀 מתחילים!</button></div>
+  </div>
+  <p class="hint">בכל מילה: מקשיבים 🔊, כותבים באנגלית, וכותבים מה התרגום בעברית.<br>את התוצאות מקבלים רק בסוף 🤫</p>`;
+}
+function beginFromSetup(){
+  const chosen = [...document.querySelectorAll('.chip input:checked')].map(c=>c.value);
+  const weak = document.getElementById('onlyWeak').checked;
+  const ids = DB.words.filter(w=>chosen.includes(w.list) && (!weak || w.lastOk!==true)).map(w=>w.id);
+  if(!ids.length){ msg(chosen.length ? '🎉 אין מילים שטעיתם בהן ברשימות האלה!' : 'בחרו לפחות רשימה אחת', 'err'); return; }
+  startPractice(ids);
+}
+
+/* ================== Practice ================== */
+let session = null, lastResults = null;
+function startPractice(ids){
+  if(!ids.length) return;
+  const order = shuffle(ids);
+  session = {ids:order, i:0, answers:order.map(()=>({en:'',he:''}))};
+  practiceStep();
+}
+function practiceStep(){
+  const s = session, w = getWord(s.ids[s.i]), a = s.answers[s.i], n = s.ids.length, last = s.i===n-1;
+  app.innerHTML = `
+  ${topbar('תרגול', true)}
+  <div class="progress"><div style="width:${(s.i/n)*100}%"></div></div>
+  <p class="counter">מילה ${s.i+1} מתוך ${n}</p>
+  <div class="card practice">
+    <button class="speaker" title="השמעה" onclick="sayId('${w.id}')">🔊</button>
+    <div class="speakrow">
+      <button class="small" onclick="sayId('${w.id}', SLOW)">🐢 לאט</button>
+      <button class="small" onclick="sayId('${w.id}')">🔁 שוב</button>
+    </div>
+    <label for="ansEn">✍️ כתבו את המילה באנגלית <span class="kbd">⌨️ EN</span></label>
+    <input id="ansEn" class="en big-input" dir="ltr" lang="en" value="${esc(a.en)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div id="ansEnWarn" class="fieldwarn"></div>
+    <label for="ansHe">🇮🇱 מה התרגום בעברית? <span class="kbd">⌨️ עב</span></label>
+    <input id="ansHe" class="big-input" lang="he" value="${esc(a.he)}" autocomplete="off" spellcheck="false">
+    <div id="ansHeWarn" class="fieldwarn"></div>
+  </div>
+  <div class="navrow">
+    <button onclick="prevStep()" ${s.i?'':'disabled'}>→ הקודמת</button>
+    <button class="primary" onclick="nextStep()">${last ? 'סיימתי! בדקו אותי 🏁' : 'הבאה ←'}</button>
+  </div>`;
+  const en = document.getElementById('ansEn'), he = document.getElementById('ansHe');
+  guardInput(en, 'en', 'ansEnWarn');
+  guardInput(he, 'he', 'ansHeWarn');
+  en.oninput = () => a.en = en.value;
+  he.oninput = () => a.he = he.value;
+  en.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); he.focus(); } };
+  he.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); nextStep(); } };
+  window.scrollTo(0,0);
+  en.focus();
+  setTimeout(() => say(w.en), 250);
+}
+function nextStep(){
+  if(session.i < session.ids.length-1){ session.i++; practiceStep(); return; }
+  const blanks = session.answers.filter(a=>!a.en.trim()||!a.he.trim()).length;
+  if(blanks && !confirm(`יש ${blanks} מילים שלא מילאתם עד הסוף. לבדוק בכל זאת?`)) return;
+  finish();
+}
+function prevStep(){ if(session.i>0){ session.i--; practiceStep(); } }
+function quitPractice(){ if(confirm('לצאת מהתרגול? התשובות לא יישמרו.')){ session=null; home(); } }
+
+/* ================== Checking: English ================== */
+// Optimal-string-alignment edit distance with backtrace → list of operations
+function align(a, b){
+  const n=a.length, m=b.length;
+  const d = Array.from({length:n+1}, (_,i)=>{ const r=new Array(m+1).fill(0); r[0]=i; return r; });
+  for(let j=0;j<=m;j++) d[0][j]=j;
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++){
+    const cost = a[i-1]===b[j-1]?0:1;
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]&&a[i-1]!==a[i-2]) d[i][j]=Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  const ops=[]; let i=n, j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&a[i-1]===b[j-1]&&d[i][j]===d[i-1][j-1]){ ops.push({t:'ok',c:b[j-1],pos:j-1}); i--; j--; }
+    else if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]&&a[i-1]!==a[i-2]&&d[i][j]===d[i-2][j-2]+1){ ops.push({t:'swap',typed:a[i-2]+a[i-1],c:b[j-2]+b[j-1],pos:j-2}); i-=2; j-=2; }
+    else if(i>0&&j>0&&d[i][j]===d[i-1][j-1]+1){ ops.push({t:'sub',typed:a[i-1],c:b[j-1],pos:j-1}); i--; j--; }
+    else if(j>0&&d[i][j]===d[i][j-1]+1){ ops.push({t:'miss',c:b[j-1],pos:j-1}); j--; }
+    else { ops.push({t:'extra',typed:a[i-1],pos:j}); i--; }
+  }
+  return ops.reverse();
+}
+const VOWELS = 'aeiou';
+const SOUND_PAIRS = {
+  ck:'ל-c ול-k יש לפעמים אותו צליל ("ק")', cs:'ל-c ול-s יש לפעמים אותו צליל ("ס")',
+  sz:'ל-s ול-z יש צליל דומה', iy:'ל-i ול-y יש לפעמים אותו צליל', vw:'ל-v ול-w יש צליל דומה',
+  bp:'b ו-p נשמעות דומה', dt:'d ו-t נשמעות דומה', gj:'ל-g ול-j יש לפעמים אותו צליל ("ג\'")',
+  fv:'f ו-v נשמעות דומה', kq:'ל-k ול-q יש צליל דומה', cq:'ל-c ול-q יש צליל דומה'
+};
+function missNote(run, b){
+  const s = run.map(o=>o.c).join(''), p = run[0].pos;
+  if(run.length===1){
+    const c = s;
+    if(c===' ') return 'חסר רווח – אלה שתי מילים נפרדות.';
+    if(b[p-1]===c || b[p+1]===c) return `חסרה אות כפולה: במילה הנכונה יש שתי אותיות ${L(c)} ברצף (${L(c+c)}).`;
+    if(c==='e' && p===b.length-1) return `שכחת את ה-${L('e')} בסוף המילה. היא שקטה – לא שומעים אותה, אבל כותבים אותה!`;
+    if(c==='h' && p>0 && 'cstwgp'.includes(b[p-1])) return `חסרה האות ${L('h')}: הצירוף ${L(b[p-1]+'h')} נכתב עם h.`;
+    if(c==='k' && p===0 && b[1]==='n') return `שכחת את ה-${L('k')} בהתחלה. בצירוף ${L('kn')} ה-k שקטה – לא שומעים אותה.`;
+    if(c==='w' && b[p+1]==='r') return `שכחת את ה-${L('w')}. בצירוף ${L('wr')} ה-w שקטה.`;
+    if(c==='b' && b[p-1]==='m') return `שכחת את ה-${L('b')}. בצירוף ${L('mb')} ה-b שקטה.`;
+    if(VOWELS.includes(c) && VOWELS.includes(b[p-1]||'') ) return `חסרה האות ${L(c)}: כאן יש שתי תנועות ביחד (${L(b[p-1]+c)}).`;
+    if(VOWELS.includes(c) && VOWELS.includes(b[p+1]||'') ) return `חסרה האות ${L(c)}: כאן יש שתי תנועות ביחד (${L(c+b[p+1])}).`;
+    return `חסרה האות ${L(c)} – היא צריכה להיות במקום ה-${p+1} במילה.`;
+  }
+  if(s==='gh') return `חסר הצירוף ${L('gh')}. הוא שקט – לא שומעים אותו, אבל הוא חלק מהמילה.`;
+  return `חסרות האותיות ${L(s)} (החל מהאות ה-${p+1} במילה).`;
+}
+function extraNote(run, b){
+  const s = run.map(o=>o.typed).join(''), p = run[0].pos;
+  if(run.length===1){
+    const c = s;
+    if(c===' ') return 'יש רווח מיותר – המילה נכתבת צמוד.';
+    if(b[p-1]===c || b[p]===c) return `כתבת את האות ${L(c)} פעמיים, אבל במילה הזאת יש כאן רק ${L(c)} אחת.`;
+    if(c==='e' && p===b.length) return `אין ${L('e')} בסוף המילה הזאת – צריך למחוק אותה.`;
+    return `האות ${L(c)} מיותרת – צריך להוריד אותה.`;
+  }
+  return `האותיות ${L(s)} מיותרות – צריך להוריד אותן.`;
+}
+function subNote(o){
+  const {typed:t, c, pos} = o, where = `(אות מספר ${pos+1})`;
+  if(VOWELS.includes(t) && VOWELS.includes(c))
+    return `כתבת ${L(t)} במקום ${L(c)} ${where}. זה בלבול בין תנועות – באנגלית a, e, i, o, u נשמעות דומה, אז צריך לזכור איך המילה נכתבת.`;
+  const k = [t,c].sort().join('');
+  if(SOUND_PAIRS[k]) return `כתבת ${L(t)} במקום ${L(c)} ${where}. ${SOUND_PAIRS[k]} – אבל כאן צריך ${L(c)}.`;
+  if(t===' '||c===' ') return c===' ' ? `כאן צריך רווח ולא ${L(t)}.` : `כאן לא צריך רווח – צריך ${L(c)}.`;
+  return `כתבת ${L(t)} במקום ${L(c)} ${where}.`;
+}
+function swapNote(o){
+  let s = `החלפת את סדר האותיות: כתבת ${L(o.typed)} במקום ${L(o.c)}.`;
+  if(o.c==='ie'||o.c==='ei') s += ` כאן ה-${L(o.c[0])} באה לפני ה-${L(o.c[1])}.`;
+  return s;
+}
+function explain(ops, b){
+  const notes=[]; let k=0;
+  while(k<ops.length){
+    const o = ops[k];
+    if(o.t==='ok'){ k++; continue; }
+    if(o.t==='miss'||o.t==='extra'){
+      const run=[o]; while(k+run.length<ops.length && ops[k+run.length].t===o.t) run.push(ops[k+run.length]);
+      k += run.length;
+      notes.push(o.t==='miss' ? missNote(run,b) : extraNote(run,b));
+      continue;
+    }
+    notes.push(o.t==='sub' ? subNote(o) : swapNote(o));
+    k++;
+  }
+  return notes;
+}
+function checkEn(w, raw, all){
+  const correct = w.en.trim().replace(/\s+/g,' ');
+  const typed = (raw||'').trim().replace(/\s+/g,' ');
+  if(!typed) return {ok:false, pts:0, ops:null, notes:[`לא כתבת את המילה. האיות הנכון: ${L(correct)}`]};
+  const a = typed.toLowerCase(), b = correct.toLowerCase();
+  if(a===b){
+    const notes=[];
+    if(typed!==correct && /[A-Z]/.test(correct)) notes.push({cls:'tip', t:`טיפ: המילה נכתבת עם אות גדולה – ${L(correct)}`});
+    return {ok:true, pts:10, notes};
+  }
+  const ops = align(a, b);
+  const errs = ops.filter(o=>o.t!=='ok').length;
+  let notes = explain(ops, b);
+  const other = all.find(x => x.id!==w.id && x.en.toLowerCase()===a);
+  if(other) notes = [`כתבת ${L(other.en)} – זו מילה אחרת מהרשימה! המילה ששמעת היא ${L(correct)}. כדאי להקשיב שוב.`];
+  else if(errs > Math.max(3, Math.ceil(b.length/2))) notes = [`המילה שכתבת שונה מאוד מהמילה הנכונה ${L(correct)}. נסו להקשיב שוב לאט 🐢 ולכתוב אותה חלק אחרי חלק.`];
+  // Same letters, only in the wrong order (e.g. freind / friend) → partial credit
+  const letters = s => s.replace(/[^a-z]/g,'').split('').sort().join('');
+  const sameLetters = !other && letters(a)===letters(b);
+  if(sameLetters) notes.push({cls:'tip', t:'השתמשת בכל האותיות הנכונות – רק הסדר שלהן לא נכון. על זה מקבלים 2 נקודות.'});
+  return {ok:false, near: sameLetters || (errs===1 && !other), sameLetters, pts:0, ops, notes};
+}
+
+/* ================== Checking: Hebrew ================== */
+const FIN = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const normHe = s => String(s||'').replace(/[֑-ׇ]/g,'').replace(/["'״׳.,!?()\-–]/g,' ').replace(/\s+/g,' ').trim();
+const deFin = s => s.replace(/[ךםןףץ]/g, c => FIN[c]);
+const noHa = s => s.split(' ').map(x => x.length>2 && x[0]==='ה' ? x.slice(1) : x).join(' ');
+const heOptions = he => he.split(/[,\/;]|\s+או\s+/).map(normHe).filter(Boolean);
+function lev(a,b){
+  const d=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){ let prev=d[0]; d[0]=i;
+    for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=t; } }
+  return d[b.length];
+}
+function checkHe(w, raw, all){
+  const t = normHe(raw), opts = heOptions(w.he), show = `<b>${esc(w.he)}</b>`;
+  if(!t) return {status:'bad', pts:0, notes:[`לא כתבת תרגום. התרגום הנכון: ${show}`]};
+  if(opts.includes(t) || opts.some(o => noHa(o)===noHa(t))) return {status:'ok', pts:10, notes:[]};
+  if(opts.some(o => deFin(o)===deFin(t)))
+    return {status:'near', pts:0, notes:[{cls:'warn', t:`כמעט! שימו לב לאותיות הסופיות (ך ם ן ף ץ). הנכון: ${show}`}]};
+  const best = Math.min(...opts.map(o => lev(deFin(noHa(o)), deFin(noHa(t)))));
+  if(best===1 || (best===2 && t.length>=6))
+    return {status:'near', pts:0, notes:[{cls:'warn', t:`כמעט! יש שגיאת כתיב קטנה בעברית. כתבת "${esc(raw.trim())}" – הנכון: ${show}`}]};
+  if(t.length>=2 && opts.some(o => o.split(' ').includes(t) || t.split(' ').includes(o)))
+    return {status:'near', pts:0, notes:[{cls:'warn', t:`התרגום קרוב, אבל לא מדויק. הנכון: ${show}`}]};
+  const other = all.find(x => x.id!==w.id && heOptions(x.he).includes(t));
+  if(other) return {status:'bad', pts:0, notes:[`"${esc(raw.trim())}" זה התרגום של המילה ${L(other.en)} – לא להתבלבל! התרגום של ${L(w.en)} הוא: ${show}`]};
+  return {status:'bad', pts:0, notes:[`התרגום לא נכון. כתבת "${esc(raw.trim())}", והתרגום הנכון הוא: ${show}`]};
+}
+
+/* ================== Finish & results ================== */
+function finish(){
+  const all = DB.words;
+  const res = session.ids.map((id,k) => {
+    const w = getWord(id), a = session.answers[k];
+    const en = checkEn(w, a.en, all), he = checkHe(w, a.he, all);
+    const perfect = en.ok && he.status==='ok';
+    w.tries = (w.tries||0)+1; if(perfect) w.okCount=(w.okCount||0)+1; w.lastOk = perfect;
+    return {id, en:w.en, he:w.he, a:{...a}, enR:en, heR:he, pts:en.pts+he.pts, perfect, lessons:lessonsFor(w, en, he)};
+  });
+  const n = res.length, perWord = 100/n;
+  res.forEach(r => { r.enPts = r.enR.pts ? perWord/2 : (r.enR.sameLetters ? Math.min(2, perWord/2) : 0); r.hePts = r.heR.pts ? perWord/2 : 0; r.score = r.enPts + r.hePts; });
+  const max = 100, pts = Math.round(res.reduce((s,r)=>s+r.score,0)), pct = pts;
+  const setKey = [...session.ids].sort().join(',');
+  const prev = [...DB.history].reverse().find(h=>h.key===setKey);
+  DB.history.push({date:new Date().toLocaleDateString('he-IL'), n:res.length, pts, max, pct, key:setKey});
+  DB.history = DB.history.slice(-40);
+  save();
+  lastResults = {res, ids:session.ids, pts, max, pct, prev};
+  session = null;
+  results();
+}
+function noteLi(n){ return typeof n==='string' ? `<li>${n}</li>` : `<li class="${n.cls}">${n.t}</li>`; }
+function diffHtml(ops){
+  const cells = ops.flatMap(o => o.t==='swap'
+    ? [{top:o.typed[0],bot:o.c[0],cls:'swap'},{top:o.typed[1],bot:o.c[1],cls:'swap'}]
+    : [{top: o.t==='miss' ? '?' : (o.t==='ok' ? o.c : o.typed), bot: o.t==='extra' ? '' : o.c, cls:o.t}]);
+  const show = ch => ch===' ' ? '␣' : esc(ch);
+  return `<div class="diffwrap"><div class="dlabels"><span>כתבת:</span><span>נכון:</span></div>
+    <div class="diff" dir="ltr">${cells.map(c=>`<span class="cell ${c.cls}"><i>${show(c.top)||'&nbsp;'}</i><i>${show(c.bot)||'&nbsp;'}</i></span>`).join('')}</div></div>`;
+}
+/* ================== Learning explanations (the rule behind the spelling) ================== */
+const RULES = {
+  kn:{t:'ה-k השקטה', x:'בצירוף kn בתחילת מילה, ה-k שקטה – לא שומעים אותה, אבל כותבים אותה. למשל know, knife, knee.'},
+  wr:{t:'ה-w השקטה', x:'בצירוף wr ה-w שקטה, ושומעים רק r. למשל write, wrong, wrist.'},
+  mb:{t:'ה-b השקטה', x:'כשמילה נגמרת ב-mb, ה-b שקטה. למשל lamb, climb, thumb.'},
+  igh:{t:'הצירוף igh', x:'הצירוף igh נשמע כמו איי, וה-gh בתוכו שקטה. למשל night, light, high.'},
+  gh:{t:'הצירוף gh', x:'הצירוף gh מיוחד: לפעמים הוא שקט, כמו ב-daughter, ולפעמים נשמע כמו f, כמו ב-laugh. את המילים האלה זוכרים בעל פה.'},
+  ph:{t:'ph נשמע כמו f', x:'הצירוף ph נשמע בדיוק כמו f. למשל phone, photo, elephant.'},
+  tion:{t:'הסיומת tion', x:'הסיומת tion נשמעת כמו שן. למשל station, nation, lotion.'},
+  ie:{t:'i לפני e', x:'כלל עזר: בדרך כלל כותבים i לפני e, כמו ב-friend ו-piece. אבל אחרי c הסדר מתהפך, כמו ב-receive.'},
+  magicE:{t:'ה-e הקסומה', x:'כשמילה נגמרת ב-e אחרי עיצור, לא שומעים את ה-e. אבל היא עושה קסם: היא גורמת לתנועה שלפניה להגיד את השם שלה. למשל cap הופך ל-cape, ו-kit הופך ל-kite.'},
+  silentE:{t:'e שקטה בסוף המילה', x:'הרבה מילים באנגלית נגמרות ב-e שלא שומעים בכלל, כמו house, horse ו-give. היא לא נשמעת, אבל חייבים לכתוב אותה – כדאי לזכור את המילה כמו תמונה.'},
+  ck:{t:'הצירוף ck', x:'אחרי תנועה קצרה בסוף מילה כותבים ck לצליל ק. למשל duck, back, clock.'},
+  qu:{t:'q ו-u תמיד ביחד', x:'באנגלית אחרי q כמעט תמיד בא u, ויחד הם נשמעים כמו קו. למשל queen, quiet, quick.'},
+  double:{t:'אותיות כפולות', x:'אחרי תנועה קצרה, כמו ה-a במילה cat, הרבה פעמים מכפילים את העיצור שבא אחריה. שומעים צליל אחד, אבל כותבים שתי אותיות. למשל letter, apple, rabbit.'},
+  notDouble:{t:'אות אחת לצליל אחד', x:'כששומעים צליל אחד, בדרך כלל כותבים אות אחת. מכפילים רק במילים מסוימות, ובמקום הזה במילה אין אות כפולה.'},
+  teams:{t:'שתי תנועות ביחד', x:'כששתי תנועות הולכות ביחד הן עושות צליל אחד: ee ו-ea נשמעים כמו אי (tree, sea), ai ו-ay נשמעים כמו איי (rain, day), oa נשמע כמו או (boat), ו-ou נשמע כמו אאו (house). צריך לזכור איזה זוג יש בכל מילה.'},
+  digraph:{t:'שתי אותיות – צליל אחד', x:'יש זוגות אותיות שיחד עושים צליל אחד: sh נשמע כמו ש, ch כמו צ׳, th כמו ת׳ ו-wh כמו ו. למשל ship, chair, think, what.'},
+  rCtrl:{t:'תנועה עם r', x:'כש-r באה אחרי תנועה היא משנה את הצליל, ולכן er, ir ו-ur נשמעים כמעט אותו דבר (her, bird, turn). צריך לזכור איזו תנועה יש במילה.'},
+  cSoft:{t:'c שנשמעת כמו ס', x:'לפני e, i או y האות c נשמעת כמו ס. למשל city, face, bicycle.'},
+  cHard:{t:'c שנשמעת כמו ק', x:'לפני a, o או u האות c נשמעת כמו ק. למשל cat, cold, cup.'},
+  kRule:{t:'k לפני e ו-i', x:'לצליל ק לפני e או i כותבים בדרך כלל k, כי c לפני האותיות האלה נשמעת כמו ס. למשל kite, key, kid.'},
+  yEnd:{t:'y בסוף מילה', x:'בסוף מילה y נשמעת כמו אי (happy, baby) או כמו איי (my, fly). כמעט אף פעם לא כותבים i בסוף מילה באנגלית.'},
+  vowels:{t:'התנועות באנגלית', x:'לכל תנועה באנגלית (a, e, i, o, u) יש יותר מצליל אחד, ולכן קל להתבלבל. טיפ: אומרים את המילה לאט, שמים לב לכל צליל, ומנסים לזכור איך המילה נראית.'},
+  syllables:{t:'מפרקים להברות', x:'כשמילה קשה, מחלקים אותה לחלקים קטנים (הברות) ומוחאים כף על כל חלק. כותבים חלק אחרי חלק, ובסוף בודקים שלא שכחנו אף אות.'},
+  plain:{t:'מקשיבים לכל צליל', x:'במילה הזאת כל אות נשמעת. מקשיבים לצלילים לפי הסדר וכותבים אות לכל צליל.'},
+  finals:{t:'אותיות סופיות בעברית', x:'בעברית חמש אותיות משנות צורה בסוף מילה: כ הופכת ל-ך, מ ל-ם, נ ל-ן, פ ל-ף, צ ל-ץ. סימן לזכירה: כמנפץ.'},
+};
+// Patterns in the correct word, in priority order. An error inside a pattern triggers its rule.
+const PATTERNS = [
+  ['kn',/^kn/g],['wr',/wr/g],['mb',/mb$/g],['igh',/igh/g],['gh',/(?:^|[^i])gh/g],['ph',/ph/g],['tion',/tion/g],
+  ['ie',/ie|ei/g],['magicE',/(?:^|[^aeiou])[aeiou][^aeiouy\s]e$/g],['silentE',/(?<=[^e])e$/g],['ck',/ck/g],['qu',/qu/g],['double',/([bcdfghjklmnpqrstvwxz])\1/g],
+  ['teams',/ee|ea|ai|ay|oa|ou|oo|oi|oy|ew|au|aw|ue/g],['digraph',/sh|ch|th|wh/g],['rCtrl',/er|ir|ur/g],
+  ['cSoft',/c[eiy]/g],['cHard',/c[aou]/g],['kRule',/k[eiy]/g],['yEnd',/y$/g],
+];
+function patternHits(b){
+  const hits = [];
+  for(const [id,re] of PATTERNS) for(const m of b.matchAll(re)) hits.push({id, from:m.index, to:m.index+m[0].length-1});
+  return hits;
+}
+function lessonsFor(w, enR, heR){
+  const b = w.en.toLowerCase(), ids = [];
+  let hits = patternHits(b);
+  if(hits.some(h => h.id==='magicE')) hits = hits.filter(h => h.id!=='silentE');
+  const add = id => { if(!ids.includes(id)) ids.push(id); };
+  if(!enR.ok && enR.ops){
+    for(const o of enR.ops){
+      if(o.t==='ok') continue;
+      const [from,to] = o.t==='swap' ? [o.pos,o.pos+1] : o.t==='extra' ? [o.pos-1,o.pos] : [o.pos,o.pos];
+      const found = hits.filter(h => h.from<=to && h.to>=from);
+      found.forEach(h => add(h.id));
+      if(!found.length){
+        if(o.t==='extra' && (b[o.pos-1]===o.typed || b[o.pos]===o.typed)) add('notDouble');
+        else if(VOWELS.includes(o.c||'') || VOWELS.includes(o.typed||'')) add('vowels');
+      }
+    }
+    if(!ids.length) add('syllables');
+  } else if(enR.ok){
+    add(hits.length ? hits[0].id : 'plain');
+  }
+  const out = ids.slice(0,3).map(id => RULES[id]);
+  if(heR.status==='near' && heR.notes.some(n => (n.t||n).includes('סופיות'))) out.push(RULES.finals);
+  else if(heR.status!=='ok'){
+    const ex = examples(w)[0];
+    out.push({t:'איך לזכור את התרגום', x:`${w.en} פירושו ${w.he}.` + (ex ? ` כדאי לדמיין את זה במשפט: ${ex.en}${ex.he ? ` – ${ex.he}` : ''}` : ' כדאי לדמיין תמונה של המילה ולהגיד אותה בקול כמה פעמים.')});
+  }
+  return out;
+}
+function speakLesson(k){
+  const r = lastResults.res[k];
+  speakMixed(r.lessons.map(l => l.t + '. ' + l.x).join(' '));
+}
+
+/* ================== Results: one word at a time ================== */
+const resCls = r => r.perfect ? 'good' : (r.enR.ok || r.heR.status==='ok' ? 'near' : 'bad');
+const fmtPts = x => String(Math.round(x*10)/10);
+function resultCard(r, k){
+  const heIcon = r.heR.status==='ok' ? '✅' : r.heR.status==='near' ? '🟡' : '❌';
+  const lessons = r.lessons || [];
+  return `<div class="card rcard ${resCls(r)}">
+    <div class="rhead"><button class="iconbtn" onclick="sayId('${r.id}')">🔊</button>
+      <span class="word ltr">${esc(r.en)}</span><span class="pts">${fmtPts(r.score)}/${fmtPts(100/lastResults.res.length)}</span></div>
+    <div class="part"><div class="ptitle">${r.enR.ok?'✅':(r.enR.near?'🟡':'❌')} כתיבה באנגלית <small>(${fmtPts(r.enPts)}/${fmtPts(50/lastResults.res.length)})</small></div>
+      ${r.enR.ok ? `כתבת נכון: ${L(r.en)}` : ''}
+      ${r.enR.ops ? diffHtml(r.enR.ops) + `<p class="legend">ירוק = נכון · אדום = אות שגויה או מיותרת · כתום = מה שהיה צריך לכתוב (? = אות חסרה)</p>` : ''}
+      ${r.enR.notes.length ? `<ul class="notes">${r.enR.notes.map(noteLi).join('')}</ul>` : ''}
+    </div>
+    <div class="part"><div class="ptitle">${heIcon} תרגום לעברית <small>(${fmtPts(r.hePts)}/${fmtPts(50/lastResults.res.length)})</small></div>
+      ${r.heR.status==='ok' ? `תרגמת נכון: <b>${esc(r.a.he.trim())}</b>` : ''}
+      ${r.heR.notes.length ? `<ul class="notes">${r.heR.notes.map(noteLi).join('')}</ul>` : ''}
+    </div>
+    ${lessons.length ? `<div class="lesson">
+      <div class="lhead"><b>🎓 ${r.perfect ? 'חוק שכדאי להכיר' : 'למה זה ככה? בואו נבין'}</b>
+        <button class="small" onclick="speakLesson(${k})">🔈 הקשבה להסבר</button></div>
+      ${lessons.map(l => `<div class="litem"><b>${fmtMixed(l.t)}</b><p>${fmtMixed(l.x)}</p></div>`).join('')}
+    </div>` : ''}
+  </div>`;
+}
+function showRes(i){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  lastResults.idx = Math.max(0, Math.min(i, lastResults.res.length-1));
+  results();
+}
+function results(){
+  const R = lastResults, {res, pts, max, pct, prev} = R;
+  const k = R.idx || 0, r = res[k], last = k===res.length-1;
+  const good = res.filter(x=>x.perfect).length, wrong = res.filter(x=>!x.perfect);
+  const stars = pct===100 ? 3 : pct>=80 ? 2 : pct>=50 ? 1 : 0;
+  const line = pct===100 ? 'מושלם! כל המילים נכונות! 🏆' : pct>=80 ? 'כל הכבוד! עוד קצת ומגיעים ל-100 💪'
+             : pct>=50 ? 'יפה מאוד! בואו ננסה שוב ונשתפר 🌱' : 'התחלה טובה! כל ניסיון משפר 💪';
+  const diff = prev ? pct - prev.pct : null;
+  app.innerHTML = `
+  ${topbar('התוצאות שלי')}
+  <div class="card score-hero compact">
+    <div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">⭐</span>`).join('')}</div>
+    <div class="num">${pts}<small style="font-size:22px"> / ${max}</small></div>
+    <p><b>${line}</b> · ${good} מתוך ${res.length} מילים נכונות לגמרי</p>
+    ${diff>0 ? `<span class="improve">⬆ שיפור של ${diff}% מהפעם הקודמת!</span>` : ''}
+  </div>
+  <p class="counter">עוברים על המילים אחת אחת · מילה ${k+1} מתוך ${res.length}</p>
+  <div class="dots">${res.map((x,i)=>`<button class="dot ${resCls(x)} ${i===k?'cur':''}" title="${esc(x.en)}" onclick="showRes(${i})">${i+1}</button>`).join('')}</div>
+  ${resultCard(r, k)}
+  <div class="navrow">
+    <button onclick="showRes(${k-1})" ${k?'':'disabled'}>→ הקודמת</button>
+    ${last ? `<button class="primary" onclick="document.getElementById('endActions').scrollIntoView({behavior:'smooth'})">🏁 סיימתי לעבור על המילים</button>`
+           : `<button class="primary" onclick="showRes(${k+1})">המילה הבאה ←</button>`}
+  </div>
+  <div id="endActions" class="sticky-actions" style="margin-top:22px">
+    ${wrong.length ? `<button class="primary" onclick="retry(true)">🎯 תרגול רק הטעויות (${wrong.length})</button>` : ''}
+    <button class="${wrong.length?'':'primary full'}" onclick="retry(false)">🔁 שוב את כל המילים</button>
+    <button class="full" onclick="home()">🏠 לתפריט</button>
+  </div>`;
+  if(!R.shown){ R.shown = true; window.scrollTo(0,0); if(pct===100) confetti(); }
+}
+/* ================== Word bank & example phrases ================== */
+/* Real sentences, each written for its own word: word|sentence|Hebrew|sense.
+   Words with more than one meaning carry a sense: Hebrew text that must appear in the saved
+   translation, so "light" = אור and "light" = קל get different sentences.
+   A word that is not here gets no sentence rather than a made-up one. */
+const SENTENCES = new Map();
+`
+apple|I eat an apple every day.|אני אוכל תפוח כל יום.
+banana|The monkey is eating a banana.|הקוף אוכל בננה.
+orange|I drink orange juice in the morning.|אני שותה מיץ תפוזים בבוקר.|תפוז
+orange|The cat is orange and white.|החתול כתום ולבן.|כתום
+bread|We buy fresh bread on Friday.|אנחנו קונים לחם טרי ביום שישי.
+butter|I put butter on my bread.|אני מורח חמאה על הלחם.
+cheese|Mice like cheese.|עכברים אוהבים גבינה.
+milk|There is milk in the fridge.|יש חלב במקרר.
+water|Can I have a glass of water, please?|אפשר לקבל כוס מים, בבקשה?
+juice|She drinks apple juice.|היא שותה מיץ תפוחים.
+tea|My grandmother drinks tea with lemon.|סבתא שלי שותה תה עם לימון.
+coffee|Dad drinks coffee every morning.|אבא שותה קפה כל בוקר.
+egg|I had an egg for breakfast.|אכלתי ביצה לארוחת הבוקר.
+cake|Mom baked a chocolate cake.|אמא אפתה עוגת שוקולד.
+cookie|Who ate the last cookie?|מי אכל את העוגייה האחרונה?
+chocolate|I love chocolate ice cream.|אני אוהב גלידת שוקולד.
+candy|Too much candy is bad for your teeth.|יותר מדי ממתקים מזיקים לשיניים.
+ice cream|We eat ice cream in the summer.|אנחנו אוכלים גלידה בקיץ.
+sugar|Do you want sugar in your tea?|אתה רוצה סוכר בתה?
+salt|Please pass me the salt.|בבקשה תעביר לי את המלח.
+rice|We had rice and chicken for dinner.|אכלנו אורז ועוף לארוחת הערב.
+meat|My sister doesn't eat meat.|אחותי לא אוכלת בשר.
+chicken|The chicken laid three eggs.|התרנגולת הטילה שלוש ביצים.|תרנגול
+chicken|We had chicken soup for lunch.|אכלנו מרק עוף לארוחת הצהריים.|עוף
+soup|The soup is very hot.|המרק חם מאוד.
+salad|I made a salad with tomatoes.|הכנתי סלט עם עגבניות.
+pizza|Let's order a pizza tonight.|בואו נזמין פיצה הערב.
+tomato|The tomato is red and round.|העגבנייה אדומה ועגולה.
+potato|He is peeling a potato.|הוא מקלף תפוח אדמה.
+carrot|The rabbit is eating a carrot.|הארנב אוכל גזר.
+lemon|This lemon is very sour.|הלימון הזה חמוץ מאוד.
+strawberry|There is a strawberry on top of the cake.|יש תות על העוגה.
+food|There is a lot of food on the table.|יש הרבה אוכל על השולחן.
+fruit|Which fruit do you like best?|איזה פרי אתה הכי אוהב?
+vegetable|A carrot is a vegetable.|גזר הוא ירק.
+breakfast|I eat breakfast before school.|אני אוכל ארוחת בוקר לפני בית הספר.
+lunch|We eat lunch at one o'clock.|אנחנו אוכלים ארוחת צהריים בשעה אחת.
+dinner|What's for dinner?|מה יש לארוחת הערב?
+dog|My dog likes to run in the park.|הכלב שלי אוהב לרוץ בפארק.
+cat|The cat is sleeping on the sofa.|החתול ישן על הספה.
+fish|The fish swims in the sea.|הדג שוחה בים.
+bird|A bird is singing in the tree.|ציפור שרה על העץ.
+horse|She is riding a horse.|היא רוכבת על סוס.
+cow|The cow gives us milk.|הפרה נותנת לנו חלב.
+sheep|The sheep are eating grass.|הכבשים אוכלות עשב.
+pig|The pig is rolling in the mud.|החזיר מתגלגל בבוץ.
+duck|The duck is swimming in the lake.|הברווז שוחה באגם.
+rabbit|The rabbit has long ears.|לארנב יש אוזניים ארוכות.
+mouse|The mouse ran under the bed.|העכבר רץ מתחת למיטה.
+lion|The lion is a strong animal.|האריה הוא חיה חזקה.
+tiger|The tiger has black stripes.|לטיגריס יש פסים שחורים.
+elephant|The elephant has a long trunk.|לפיל יש חדק ארוך.
+monkey|The monkey is climbing the tree.|הקוף מטפס על העץ.
+bear|The bear sleeps all winter.|הדוב ישן כל החורף.|דוב
+snake|A snake has no legs.|לנחש אין רגליים.
+frog|The frog jumped into the water.|הצפרדע קפצה למים.
+giraffe|The giraffe has a very long neck.|לג'ירפה יש צוואר ארוך מאוד.
+butterfly|The butterfly landed on a flower.|הפרפר נחת על פרח.
+bee|The bee is making honey.|הדבורה מכינה דבש.
+spider|A spider has eight legs.|לעכביש יש שמונה רגליים.
+animal|What is your favorite animal?|מהי החיה האהובה עליך?
+house|We live in a small house.|אנחנו גרים בבית קטן.
+home|I go home after school.|אני הולך הביתה אחרי בית הספר.
+room|My room is next to the kitchen.|החדר שלי ליד המטבח.
+kitchen|Mom is cooking in the kitchen.|אמא מבשלת במטבח.
+bathroom|Wash your hands in the bathroom.|שטפו ידיים בחדר האמבטיה.
+bedroom|There are two beds in my bedroom.|יש שתי מיטות בחדר השינה שלי.
+garden|We grow flowers in the garden.|אנחנו מגדלים פרחים בגינה.
+door|Please close the door.|בבקשה תסגרו את הדלת.
+window|It's hot, so please open the window.|חם, אז בבקשה פתחו את החלון.
+wall|There is a picture on the wall.|יש תמונה על הקיר.
+floor|The toys are on the floor.|הצעצועים על הרצפה.|רצפה
+floor|We live on the third floor.|אנחנו גרים בקומה השלישית.|קומה
+table|The plates are on the table.|הצלחות על השולחן.|שולחן
+chair|Sit on the chair next to me.|שבו על הכיסא לידי.
+bed|I go to bed at nine o'clock.|אני הולך למיטה בשעה תשע.
+sofa|We watch TV on the sofa.|אנחנו צופים בטלוויזיה על הספה.
+lamp|The lamp is next to the bed.|המנורה ליד המיטה.
+clock|The clock on the wall is five minutes fast.|השעון שעל הקיר ממהר בחמש דקות.
+key|I can't find my house key.|אני לא מוצא את המפתח של הבית.
+box|What's inside the box?|מה יש בתוך הקופסה?
+cup|He broke his favorite cup.|הוא שבר את הספל האהוב עליו.
+glass|She drank a glass of milk.|היא שתתה כוס חלב.|כוס
+glass|The window is made of glass.|החלון עשוי מזכוכית.|זכוכית
+plate|Put the sandwich on a plate.|שימו את הכריך על צלחת.
+knife|Be careful, the knife is sharp!|זהירות, הסכין חדה!
+fork|I eat pasta with a fork.|אני אוכל פסטה עם מזלג.
+spoon|You need a spoon for the soup.|צריך כף בשביל המרק.
+bottle|There is water in the bottle.|יש מים בבקבוק.
+mirror|She is looking in the mirror.|היא מסתכלת במראה.
+soap|Wash your hands with soap.|שטפו ידיים עם סבון.
+umbrella|Take an umbrella, it's raining.|קחו מטרייה, יורד גשם.
+school|My school starts at eight o'clock.|בית הספר שלי מתחיל בשעה שמונה.
+class|There are thirty children in my class.|יש שלושים ילדים בכיתה שלי.
+classroom|Our classroom is on the first floor.|הכיתה שלנו בקומה הראשונה.
+teacher|Our teacher reads us stories.|המורה שלנו מקריאה לנו סיפורים.
+student|The student raised her hand.|התלמידה הרימה את היד.
+book|I'm reading a book about space.|אני קורא ספר על החלל.
+notebook|Write the words in your notebook.|כתבו את המילים במחברת.
+pencil|Can I borrow your pencil?|אפשר לשאול את העיפרון שלך?
+pen|I write with a blue pen.|אני כותב בעט כחול.
+paper|I drew a picture on a piece of paper.|ציירתי ציור על דף נייר.
+bag|My bag is very heavy today.|התיק שלי כבד מאוד היום.
+desk|My books are on the desk.|הספרים שלי על שולחן הכתיבה.
+lesson|The English lesson was fun.|שיעור האנגלית היה כיף.
+homework|I do my homework after lunch.|אני מכין שיעורי בית אחרי ארוחת הצהריים.
+test|We have a math test tomorrow.|יש לנו מבחן בחשבון מחר.
+word|How do you spell this word?|איך מאייתים את המילה הזאת?
+sentence|Write a sentence in English.|כתבו משפט באנגלית.
+question|May I ask a question?|אפשר לשאול שאלה?
+answer|Do you know the answer?|אתה יודע את התשובה?|תשוב
+letter|I wrote a letter to my grandfather.|כתבתי מכתב לסבא שלי.|מכתב
+letter|The first letter in "cat" is C.|האות הראשונה במילה cat היא C.|אות
+number|What is your phone number?|מה מספר הטלפון שלך?
+name|What is your name?|מה השם שלך?
+story|Grandpa told us a funny story.|סבא סיפר לנו סיפור מצחיק.
+picture|She drew a picture of her family.|היא ציירה ציור של המשפחה שלה.
+library|I borrow books from the library.|אני שואל ספרים מהספרייה.
+friend|My best friend lives next door.|החבר הכי טוב שלי גר בבית ליד.
+family|My family eats dinner together.|המשפחה שלי אוכלת יחד ארוחת ערב.
+mother|My mother works in a hospital.|אמא שלי עובדת בבית חולים.
+father|My father drives a bus.|אבא שלי נוהג באוטובוס.
+brother|My brother is taller than me.|אח שלי גבוה ממני.
+sister|My sister plays the piano.|אחותי מנגנת בפסנתר.
+grandmother|My grandmother makes the best soup.|סבתא שלי מכינה את המרק הכי טוב.
+grandfather|My grandfather likes to garden.|סבא שלי אוהב לעבוד בגינה.
+baby|The baby is crying.|התינוק בוכה.
+boy|The boy is flying a kite.|הילד מעיף עפיפון.
+girl|The girl is reading a book.|הילדה קוראת ספר.
+man|The man is waiting for the bus.|האיש מחכה לאוטובוס.
+woman|The woman is wearing a red coat.|האישה לובשת מעיל אדום.
+child|Every child got a present.|כל ילד קיבל מתנה.
+children|The children are playing outside.|הילדים משחקים בחוץ.
+people|Many people came to the party.|הרבה אנשים באו למסיבה.
+doctor|The doctor helped me feel better.|הרופאה עזרה לי להרגיש טוב יותר.
+king|The king lives in a castle.|המלך גר בטירה.
+queen|The queen has a gold crown.|למלכה יש כתר זהב.
+head|She has a hat on her head.|יש לה כובע על הראש.
+hair|He has short brown hair.|יש לו שיער חום קצר.
+face|Wash your face before breakfast.|שטפו פנים לפני ארוחת הבוקר.
+eye|Close one eye.|עצמו עין אחת.
+ear|He whispered in my ear.|הוא לחש לי באוזן.
+nose|My nose is cold.|האף שלי קר.
+mouth|Open your mouth, please.|פתחו את הפה, בבקשה.
+tooth|My little brother lost a tooth.|לאח הקטן שלי נפלה שן.
+teeth|I brush my teeth twice a day.|אני מצחצח שיניים פעמיים ביום.
+hand|Raise your hand if you know the answer.|הרימו יד אם אתם יודעים את התשובה.
+finger|I cut my finger.|חתכתי את האצבע.
+arm|He broke his arm.|הוא שבר את הזרוע.
+leg|The dog hurt its leg.|הכלב נפצע ברגל.
+foot|My left foot hurts.|כף הרגל השמאלית שלי כואבת.
+body|Water is good for your body.|מים טובים לגוף.
+heart|Your heart beats faster when you run.|הלב פועם מהר יותר כשרצים.
+sun|The sun is shining today.|השמש זורחת היום.
+moon|The moon is full tonight.|הירח מלא הלילה.
+star|I can see a bright star in the sky.|אני רואה כוכב בהיר בשמיים.
+sky|The sky is blue and clear.|השמיים כחולים ובהירים.
+cloud|There is a big cloud over the mountain.|יש ענן גדול מעל ההר.
+rain|The rain stopped in the afternoon.|הגשם פסק אחר הצהריים.
+snow|The children are playing in the snow.|הילדים משחקים בשלג.
+wind|The wind is very strong today.|הרוח חזקה מאוד היום.
+weather|The weather is nice today.|מזג האוויר נעים היום.
+fire|We sat around the fire and sang.|ישבנו סביב המדורה ושרנו.
+sea|We swim in the sea in the summer.|אנחנו שוחים בים בקיץ.
+beach|We built a sandcastle on the beach.|בנינו ארמון חול בחוף הים.
+river|There are many fish in the river.|יש הרבה דגים בנהר.
+mountain|They climbed a high mountain.|הם טיפסו על הר גבוה.
+forest|We walked in the forest.|טיילנו ביער.
+tree|There is a bird's nest in the tree.|יש קן של ציפור על העץ.
+flower|This flower smells good.|לפרח הזה יש ריח טוב.
+grass|The grass is wet in the morning.|הדשא רטוב בבוקר.
+leaf|A yellow leaf fell from the tree.|עלה צהוב נפל מהעץ.
+world|I want to travel around the world.|אני רוצה לטייל מסביב לעולם.
+light|Please turn on the light.|בבקשה תדליקו את האור.|אור
+light|My bag is light because it is empty.|התיק שלי קל כי הוא ריק.|קל
+day|It's a beautiful day.|זה יום יפה.
+night|The stars come out at night.|הכוכבים יוצאים בלילה.
+morning|I wake up early in the morning.|אני מתעורר מוקדם בבוקר.
+afternoon|We play football in the afternoon.|אנחנו משחקים כדורגל אחר הצהריים.
+evening|We light candles in the evening.|אנחנו מדליקים נרות בערב.
+today|Today is my birthday.|היום יום ההולדת שלי.
+tomorrow|We are going on a trip tomorrow.|אנחנו יוצאים לטיול מחר.
+yesterday|Yesterday I visited my aunt.|אתמול ביקרתי את דודה שלי.
+week|There are seven days in a week.|יש שבעה ימים בשבוע.
+month|My birthday is next month.|יום ההולדת שלי בחודש הבא.
+year|She is nine years old this year.|היא בת תשע השנה.
+time|What time is it?|מה השעה?
+hour|The movie starts in an hour.|הסרט מתחיל בעוד שעה.
+minute|Wait a minute, please.|חכו דקה, בבקשה.
+birthday|Happy birthday to you!|יום הולדת שמח לך!
+summer|It is very hot in the summer.|חם מאוד בקיץ.
+winter|It rains a lot in the winter.|יורד הרבה גשם בחורף.
+spring|Flowers bloom in the spring.|פרחים פורחים באביב.|אביב
+autumn|The leaves fall in autumn.|העלים נושרים בסתיו.
+Sunday|School starts on Sunday.|הלימודים מתחילים ביום ראשון.
+Monday|I have a piano lesson on Monday.|יש לי שיעור פסנתר ביום שני.
+Tuesday|We go to the library on Tuesday.|אנחנו הולכים לספרייה ביום שלישי.
+Wednesday|My cousin is coming on Wednesday.|בן הדוד שלי מגיע ביום רביעי.
+Thursday|We have sports on Thursday.|יש לנו ספורט ביום חמישי.
+Friday|We visit Grandma on Friday.|אנחנו מבקרים את סבתא ביום שישי.
+Saturday|We rest on Saturday.|אנחנו נחים בשבת.
+red|She is wearing a red dress.|היא לובשת שמלה אדומה.
+blue|The sea is blue.|הים כחול.
+green|The grass is green.|הדשא ירוק.
+yellow|Bananas are yellow.|בננות הן צהובות.
+black|He has a black cat.|יש לו חתול שחור.
+white|Snow is white.|השלג לבן.
+brown|The bear is big and brown.|הדוב גדול וחום.
+pink|Her room has pink walls.|בחדר שלה יש קירות ורודים.
+purple|These grapes are purple.|הענבים האלה סגולים.
+gray|The sky is gray before the rain.|השמיים אפורים לפני הגשם.
+color|What is your favorite color?|מה הצבע האהוב עליך?
+one|I have one brother.|יש לי אח אחד.
+two|A bicycle has two wheels.|לאופניים יש שני גלגלים.
+three|The cat has three kittens.|לחתולה יש שלושה גורים.
+four|A table has four legs.|לשולחן יש ארבע רגליים.
+five|There are five fingers on my hand.|יש חמש אצבעות ביד שלי.
+six|We wake up at six o'clock.|אנחנו מתעוררים בשעה שש.
+seven|There are seven days in a week.|יש שבעה ימים בשבוע.
+eight|An octopus has eight arms.|לתמנון יש שמונה זרועות.
+nine|My cousin is nine years old.|בת הדודה שלי בת תשע.
+ten|Count from one to ten.|ספרו מאחת עד עשר.
+hundred|There are a hundred children at the party.|יש מאה ילדים במסיבה.
+big|An elephant is a big animal.|פיל הוא חיה גדולה.
+small|The mouse is small and quick.|העכבר קטן ומהיר.
+little|They have a little dog.|יש להם כלב קטן.|קטן
+long|The snake is very long.|הנחש ארוך מאוד.
+short|My pencil is too short.|העיפרון שלי קצר מדי.|קצר
+short|My brother is short, but he runs fast.|אח שלי נמוך, אבל הוא רץ מהר.|נמוך
+tall|My father is very tall.|אבא שלי גבוה מאוד.
+high|The bird is flying high in the sky.|הציפור עפה גבוה בשמיים.
+new|I got new shoes for my birthday.|קיבלתי נעליים חדשות ליום ההולדת.
+old|This is a very old tree.|זה עץ ישן מאוד.
+young|My uncle is still young.|הדוד שלי עדיין צעיר.
+good|This is a good book.|זה ספר טוב.
+bad|I had a bad dream last night.|היה לי חלום רע אתמול בלילה.
+nice|Our new neighbor is very nice.|השכן החדש שלנו נחמד מאוד.
+beautiful|What a beautiful flower!|איזה פרח יפה!
+pretty|She has a pretty dress.|יש לה שמלה יפה.
+happy|I am happy to see you.|אני שמח לראות אותך.
+sad|He is sad because he lost his toy.|הוא עצוב כי הוא איבד את הצעצוע שלו.
+angry|Why are you angry with me?|למה אתה כועס עליי?
+tired|I am tired, so I'm going to bed.|אני עייף, אז אני הולך לישון.
+hungry|I'm hungry. What's for lunch?|אני רעב. מה יש לארוחת צהריים?
+thirsty|The dog is thirsty and needs water.|הכלב צמא וצריך מים.
+hot|Be careful, the soup is hot.|זהירות, המרק חם.
+cold|It's cold outside, so wear a coat.|קר בחוץ, אז לבשו מעיל.|קר
+warm|This blanket is soft and warm.|השמיכה הזאת רכה וחמימה.
+fast|A horse can run very fast.|סוס יכול לרוץ מהר מאוד.
+slow|The turtle is slow.|הצב איטי.
+easy|The test was easy.|המבחן היה קל.
+hard|This stone is very hard.|האבן הזאת קשה מאוד.
+difficult|This puzzle is difficult.|הפאזל הזה קשה.
+strong|You have to be strong to lift this box.|צריך להיות חזק כדי להרים את הקופסה הזאת.
+funny|The clown is very funny.|הליצן מצחיק מאוד.
+clean|My room is clean now.|החדר שלי נקי עכשיו.|נקי
+clean|I clean my room on Fridays.|אני מנקה את החדר שלי בימי שישי.|לנקות
+dirty|Your shoes are dirty.|הנעליים שלך מלוכלכות.
+open|The shop is open until six.|החנות פתוחה עד שש.|פתוח
+open|Can you open the door for me?|אתה יכול לפתוח לי את הדלת?|לפתוח
+close|Please close your books.|בבקשה סגרו את הספרים.|לסגור
+close|Our house is close to the beach.|הבית שלנו קרוב לחוף הים.|קרוב
+full|The glass is full of water.|הכוס מלאה במים.
+empty|The box is empty.|הקופסה ריקה.
+sweet|This watermelon is sweet.|האבטיח הזה מתוק.
+quiet|Please be quiet in the library.|בבקשה היו בשקט בספרייה.
+run|I run to school when I'm late.|אני רץ לבית הספר כשאני מאחר.
+walk|We walk to school together.|אנחנו הולכים ברגל לבית הספר יחד.
+jump|How high can you jump?|כמה גבוה אתה יכול לקפוץ?
+swim|I am learning to swim.|אני לומד לשחות.
+play|Do you want to play with us?|אתה רוצה לשחק איתנו?|שחק
+play|I play the guitar.|אני מנגן בגיטרה.|נגן
+eat|Rabbits eat carrots.|ארנבים אוכלים גזר.
+drink|Drink a lot of water when it's hot.|שתו הרבה מים כשחם.|לשתות
+sleep|Cats sleep a lot.|חתולים ישנים הרבה.
+read|I read a book before bed.|אני קורא ספר לפני השינה.
+write|Please write your name here.|בבקשה כתבו את השם שלכם כאן.
+listen|Listen to the teacher.|הקשיבו למורה.
+hear|Did you hear that noise?|שמעת את הרעש הזה?
+speak|She can speak three languages.|היא יודעת לדבר שלוש שפות.
+talk|We talk on the phone every day.|אנחנו מדברים בטלפון כל יום.
+say|What did you say?|מה אמרת?
+tell|Tell me a story, please.|ספרו לי סיפור, בבקשה.
+ask|You can ask me for help.|אפשר לבקש ממני עזרה.
+see|I can see the sea from my window.|אני יכול לראות את הים מהחלון שלי.
+look|Look at the rainbow!|תראו את הקשת בענן!
+watch|We watch a movie every Friday.|אנחנו צופים בסרט כל יום שישי.|לצפות,לראות
+watch|My new watch is blue.|השעון החדש שלי כחול.|שעון
+go|Let's go to the park.|בואו נלך לפארק.
+come|Come here, please.|בואו לכאן, בבקשה.
+sit|You can sit next to me.|אפשר לשבת לידי.
+stand|Please stand in line.|בבקשה עמדו בתור.
+give|Give me your hand.|תן לי יד.
+take|Take your umbrella with you.|קחו איתכם את המטרייה.
+make|Let's make a cake.|בואו נכין עוגה.
+buy|We need to buy milk.|אנחנו צריכים לקנות חלב.
+help|Can you help me, please?|אתה יכול לעזור לי, בבקשה?
+work|My parents work in the city.|ההורים שלי עובדים בעיר.
+learn|We learn English at school.|אנחנו לומדים אנגלית בבית הספר.
+study|I need to study for the test.|אני צריך ללמוד למבחן.
+think|I think you are right.|אני חושב שאתה צודק.
+know|I know the answer.|אני יודע את התשובה.
+want|I want to be a pilot.|אני רוצה להיות טייס.
+need|I need a new notebook.|אני צריך מחברת חדשה.
+like|I like to draw animals.|אני אוהב לצייר חיות.|אוהב,לאהוב,לחבב
+love|I love my family.|אני אוהב את המשפחה שלי.
+live|We live near the sea.|אנחנו גרים ליד הים.
+sing|The children sing a song in class.|הילדים שרים שיר בכיתה.
+dance|She loves to dance.|היא אוהבת לרקוד.
+draw|He can draw very well.|הוא יודע לצייר יפה מאוד.
+laugh|Your jokes make me laugh.|הבדיחות שלך מצחיקות אותי.
+smile|She has a lovely smile.|יש לה חיוך מקסים.|חיוך
+smile|Smile for the camera!|חייכו למצלמה!|לחייך
+cry|Babies cry when they are hungry.|תינוקות בוכים כשהם רעבים.
+cook|My dad likes to cook.|אבא שלי אוהב לבשל.|לבשל
+drive|My mother will drive us to the party.|אמא שלי תסיע אותנו למסיבה.
+fly|Birds fly south in the winter.|ציפורים עפות דרומה בחורף.|לעוף,לטוס
+fly|There is a fly in my soup!|יש זבוב במרק שלי!|זבוב
+climb|Cats can climb trees.|חתולים יכולים לטפס על עצים.
+throw|Throw the ball to me!|זרקו אליי את הכדור!
+catch|Can you catch the ball?|אתה יכול לתפוס את הכדור?
+find|I can't find my shoes.|אני לא מוצא את הנעליים שלי.
+wait|Wait for me!|חכו לי!
+start|The game will start soon.|המשחק יתחיל בקרוב.
+stop|The bus will stop here.|האוטובוס יעצור כאן.
+finish|Finish your homework before you play.|סיימו את שיעורי הבית לפני שאתם משחקים.
+remember|Do you remember my name?|אתה זוכר את השם שלי?
+forget|Don't forget your lunch.|אל תשכחו את ארוחת הצהריים.
+wash|Wash your hands before you eat.|שטפו ידיים לפני האוכל.
+wear|I wear a hat in the sun.|אני חובש כובע בשמש.
+car|Our car is parked outside.|המכונית שלנו חונה בחוץ.
+bus|I go to school by bus.|אני נוסע לבית הספר באוטובוס.
+train|The train leaves at ten o'clock.|הרכבת יוצאת בשעה עשר.|רכבת
+plane|The plane is flying above the clouds.|המטוס טס מעל העננים.
+airplane|The airplane landed on time.|המטוס נחת בזמן.
+boat|We crossed the lake in a small boat.|חצינו את האגם בסירה קטנה.
+bicycle|He rides his bicycle to school.|הוא רוכב על האופניים לבית הספר.
+bike|I got a new bike for my birthday.|קיבלתי אופניים חדשים ליום ההולדת.
+street|Look both ways before you cross the street.|הסתכלו לשני הצדדים לפני שחוצים את הרחוב.
+city|Jerusalem is a big city.|ירושלים היא עיר גדולה.
+park|We had a picnic in the park.|עשינו פיקניק בפארק.
+shop|The shop sells toys and games.|החנות מוכרת צעצועים ומשחקים.|חנות
+store|Dad went to the store to buy bread.|אבא הלך לחנות לקנות לחם.
+hospital|The doctor works in a hospital.|הרופאה עובדת בבית חולים.
+farm|There are many animals on the farm.|יש הרבה חיות בחווה.
+zoo|We saw lions at the zoo.|ראינו אריות בגן החיות.
+ball|He kicked the ball into the goal.|הוא בעט את הכדור לשער.
+game|Let's play a new game.|בואו נשחק משחק חדש.
+toy|This is my favorite toy.|זה הצעצוע האהוב עליי.
+doll|She put the doll to bed.|היא השכיבה את הבובה לישון.
+kite|The wind took my kite.|הרוח לקחה לי את העפיפון.
+football|We play football after school.|אנחנו משחקים כדורגל אחרי בית הספר.
+music|I listen to music in my room.|אני מקשיב למוזיקה בחדר שלי.
+song|This is my favorite song.|זה השיר האהוב עליי.
+movie|The movie was very funny.|הסרט היה מצחיק מאוד.
+party|Are you coming to my party?|אתה בא למסיבה שלי?
+present|I opened my birthday present.|פתחתי את מתנת יום ההולדת שלי.|מתנה
+gift|Thank you for the gift.|תודה על המתנה.
+computer|I play games on the computer.|אני משחק במחשב.
+phone|The phone is ringing.|הטלפון מצלצל.
+shirt|He is wearing a green shirt.|הוא לובש חולצה ירוקה.
+pants|These pants are too long.|המכנסיים האלה ארוכים מדי.
+dress|She wore a white dress to the wedding.|היא לבשה שמלה לבנה לחתונה.|שמלה
+skirt|My sister bought a new skirt.|אחותי קנתה חצאית חדשה.
+shoes|Put on your shoes, please.|נעלו נעליים, בבקשה.
+socks|My socks are wet.|הגרביים שלי רטובים.
+hat|He lost his hat on the trip.|הוא איבד את הכובע שלו בטיול.
+coat|It's cold, so put on your coat.|קר, אז לבשו את המעיל.
+money|I save my money in a jar.|אני חוסך את הכסף שלי בצנצנת.
+dream|I had a strange dream last night.|היה לי חלום מוזר אתמול בלילה.|חלום
+idea|That's a great idea!|זה רעיון נהדר!
+thing|What is this thing?|מה הדבר הזה?
+place|This is a quiet place to read.|זה מקום שקט לקריאה.
+always|I always brush my teeth before bed.|אני תמיד מצחצח שיניים לפני השינה.
+never|He is never late for school.|הוא אף פעם לא מאחר לבית הספר.
+sometimes|Sometimes we eat outside.|לפעמים אנחנו אוכלים בחוץ.
+because|I stayed home because I was sick.|נשארתי בבית כי הייתי חולה.
+before|Wash your hands before dinner.|שטפו ידיים לפני ארוחת הערב.
+after|We play after school.|אנחנו משחקים אחרי בית הספר.
+under|The cat is hiding under the bed.|החתול מתחבא מתחת למיטה.
+behind|The ball is behind the tree.|הכדור מאחורי העץ.
+between|I sit between Dan and Maya.|אני יושב בין דן למאיה.
+with|Come with me.|בואו איתי.
+here|My friends are here.|החברים שלי כאן.
+there|The bus stop is over there.|תחנת האוטובוס נמצאת שם.
+where|Where do you live?|איפה אתה גר?
+when|When is your birthday?|מתי יום ההולדת שלך?
+why|Why are you laughing?|למה אתה צוחק?
+what|What are you doing?|מה אתה עושה?
+who|Who is at the door?|מי בדלת?
+how|How are you today?|מה שלומך היום?
+please|Please sit down.|בבקשה שבו.
+sorry|I'm sorry I'm late.|אני מצטער שאיחרתי.
+hello|Hello, my name is Noa.|שלום, קוראים לי נועה.
+`.trim().split('\n').forEach(line => {
+  const [word, en, he, sense] = line.split('|'), k = word.toLowerCase();
+  SENTENCES.set(k, [...(SENTENCES.get(k) || []), {en, he, sense: sense ? sense.split(',') : null}]);
+});
+function examples(w){
+  const out = [];
+  if(w.customEx) out.push({en:w.customEx, he:w.customExHe||'', tag:'✏️ הדוגמה שלי'});
+  const he = normHe(w.he);
+  for(const s of SENTENCES.get(w.en.trim().toLowerCase()) || [])
+    if(!s.sense || s.sense.some(x => he.includes(x))) out.push({en:s.en, he:s.he, tag:'📖 משפט לדוגמה'});
+  return out;
+}
+function highlight(sentence, word){
+  const re = new RegExp('\\b(' + word.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')\\b', 'i');
+  return sentence.split(re).map((p,i) => i%2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+}
+function bankWordHtml(w){
+  const exs = examples(w);
+  return `<div class="bhead">
+      <button class="listen" title="שמיעת המילה" onclick="sayId('${w.id}')">🔊 שמיעה</button>
+      <button class="listen slow" title="שמיעה לאט" onclick="sayId('${w.id}', SLOW)">🐢</button>
+      <span class="w-en">${esc(w.en)}</span><span class="w-he">${esc(w.he)}</span>
+      ${w.tries ? `<span class="badge ${w.lastOk?'ok':'bad'}">${w.lastOk?'✓':'✗'} ${w.okCount}/${w.tries}</span>` : ''}
+      <button class="iconbtn" title="כתיבת דוגמה משלי" onclick="editEx('${w.id}')">✏️</button>
+    </div>
+    ${exs.map((e,i) => `<div class="ex">
+      <button class="iconbtn" title="השמעת המשפט" onclick="sayEx('${w.id}',${i})">🔊</button>
+      <div><div class="ex-en" dir="ltr">${highlight(e.en, w.en)}</div>
+        ${e.he ? `<div class="ex-he">${esc(e.he)}</div>` : ''}<span class="extag">${e.tag}</span></div>
+    </div>`).join('')}
+    ${!exs.length ? '<div class="tiny">אין עדיין דוגמה – אפשר לכתוב אחת עם ✏️</div>' : ''}`;
+}
+function sayEx(id, i){ const w = getWord(id), e = w && examples(w)[i]; if(e) say(e.en, .85); }
+function editEx(id){
+  const w = getWord(id);
+  const en = prompt(`משפט דוגמה באנגלית עם המילה "${w.en}":`, w.customEx || '');
+  if(en===null) return;
+  if(!en.trim()){ delete w.customEx; delete w.customExHe; save(); drawBank(); return; }
+  const he = prompt('התרגום של המשפט לעברית (לא חובה):', w.customExHe || '');
+  w.customEx = en.trim(); w.customExHe = (he||'').trim(); save(); drawBank();
+}
+function bank(){
+  app.innerHTML = `
+  ${topbar('בנק המילים')}
+  <div class="card">
+    <input id="bsearch" placeholder="🔍 חיפוש מילה באנגלית או בעברית..." autocomplete="off" oninput="drawBank()">
+    <p class="tiny" style="margin:10px 0 0">לוחצים <b>🔊 שמיעה</b> כדי לשמוע את המילה (🐢 = לאט). למילים נפוצות יש משפט לדוגמה עם תרגום – לוחצים 🔊 כדי לשמוע אותו. לכל מילה אפשר לכתוב משפט משלכם עם ✏️.</p>
+  </div>
+  <div id="bankList"></div>`;
+  drawBank();
+}
+function drawBank(){
+  const box = document.getElementById('bankList'); if(!box) return;
+  const q = (document.getElementById('bsearch')?.value || '').trim().toLowerCase();
+  const match = w => !q || w.en.toLowerCase().includes(q) || w.he.includes(q);
+  const groups = lists().slice().reverse().map(([name]) => [name, DB.words.filter(w => w.list===name && match(w))]).filter(g => g[1].length);
+  box.innerHTML = groups.length ? groups.map(([name, ws]) => `
+    <div class="card group"><h3>📚 ${esc(name)} <span class="count">${ws.length} מילים</span></h3>
+      ${ws.map(w => `<div class="bword" id="bw-${w.id}">${bankWordHtml(w)}</div>`).join('')}
+    </div>`).join('') : `<div class="card empty">לא נמצאו מילים</div>`;
+}
+
+function retry(onlyWrong){
+  const ids = onlyWrong ? lastResults.res.filter(r=>!r.perfect).map(r=>r.id) : lastResults.ids;
+  startPractice(ids.filter(getWord));
+}
+function confetti(){
+  const em = ['🎉','⭐','🎊','🏆','✨','🐝'];
+  for(let i=0;i<50;i++){
+    const s = document.createElement('span'); s.className='confetti';
+    s.textContent = em[i%em.length];
+    s.style.left = Math.random()*100+'vw';
+    s.style.animationDuration = (2+Math.random()*2.5)+'s';
+    s.style.animationDelay = Math.random()*0.8+'s';
+    document.body.appendChild(s); setTimeout(()=>s.remove(), 5500);
+  }
+}
+
+home();
+</script>
+</body>
+</html>
